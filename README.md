@@ -18,7 +18,7 @@ accretion in the self-interacting scalar-cloud model of Boudon, Brax, Valageas &
 in the paper.** The other files are earlier versions, kept for the record.
 
 <p align="center">
-  <img src="v1.2.1/figures/fig3_ellipse.png" width="430" alt="Joint error ellipse of the accretion and friction amplitudes">
+  <img src="v1.2.1/fig3_ellipse.png" width="430" alt="Joint error ellipse of the accretion and friction amplitudes">
   <br><em>Figure 3 of the paper: with both amplitudes free, the joint 1σ ellipse of accretion and
   friction collapses onto a line (semi-axes 0.71 and 90 in units of the single-channel errors).</em>
 </p>
@@ -65,7 +65,7 @@ in the paper.** The other files are earlier versions, kept for the record.
   under the exact likelihood and comes back only for louder signals.
 
 <p align="center">
-  <img src="v1.2.1/figures/fig7_sound_speed.png" width="860" alt="Detection, validity and friction thresholds versus the cloud's sound speed">
+  <img src="v1.2.1/fig7_sound_speed.png" width="860" alt="Detection, validity and friction thresholds versus the cloud's sound speed">
   <br><em>Figure 7 of the paper: the density needed to measure friction (orange) drops below the
   model's validity limit (blue) only in fast-sounding clouds; the shaded band in (a) passes every test.</em>
 </p>
@@ -127,8 +127,9 @@ Settings at the top of `dm_dephasing_complete.py`:
 | `FIG6_PANEL_B` | `"validity"` | Panel (b) of Fig. 6 as in the paper; `"bias"` draws an alternative panel |
 | `SHOW_FIGURES` | `True` | Shows the figures inline when run in a notebook |
 
-The folder [`v1.2.1/figures/`](v1.2.1/figures) holds the seven figures exactly as they appear in
-the paper.
+The seven `fig*.png` files in [`v1.2.1/`](v1.2.1) are the figures exactly as they appear in the
+paper. Running `dm_dephasing_complete.py` in that folder regenerates Figs. 1–6 under the same
+names; `robustness_checks.py` writes Fig. 7 as `robustness_fig_sound_speed.png`.
 
 ## Physics summary
 
@@ -170,7 +171,8 @@ Before reporting anything, `dm_dephasing_complete.py` checks its inputs against 
 │   ├── extra_checks_v33.py            penalty with spins; c_s at window edges; q scan
 │   ├── derivation_check_sympy.py      symbolic check of the phase terms
 │   ├── requirements.txt               Python packages
-│   └── figures/                       the seven figures as they appear in the paper
+│   └── fig1_noise_bands.png …         the seven figures as they appear in the paper
+│       fig7_sound_speed.png
 ├── code_doc.pdf                       block-by-block code documentation (written for 1.0)
 ├── Theoretical_Report_Chaulagain.docx theory report (A. Chaulagain)
 ├── LICENSE.txt                        MIT License
