@@ -1,229 +1,596 @@
-# Distinguishability of Dark-Matter Dephasing Mechanisms in LISA Observations
+Detection Is Not Attribution: dark-matter dephasing of LISA binaries
+If LISA sees that a black-hole binary is dephased by a dark-matter cloud, can it tell which process did it?
 
-**Can a gravitational-wave detector tell *why* a black-hole binary is dephased — not just *that* it is?**
+This repository holds the analysis code for
 
-This repository contains the Fisher-matrix pipeline, validation suite, and figures for an
-undergraduate research project asking whether LISA can *attribute* a detected dark-matter-induced
-dephasing to a specific physical mechanism — accretion vs. dynamical friction — as opposed to
-merely detecting that *some* environment is present.
+N. K. Duong and A. Chaulagain, Detection Is Not Attribution: Dynamical Friction in LISA Dephasing from Self-Interacting Scalar Dark-Matter Clouds (2026), manuscript v3.3. arXiv identifier to be added.
 
-> **Headline result:** the correlation coefficient between the two mechanism amplitudes is
-> **r_AB ≈ −0.9999** for both benchmark LISA systems studied. The two mechanisms are almost
-> perfectly degenerate: detection does not imply attribution.
+The paper asks whether a LISA detection of a dark-matter dephasing can also confirm the individual channels that a cloud model predicts. It focuses on dynamical friction versus accretion in the self-interacting scalar-cloud model of Boudon, Brax, Valageas & Wong (Phys. Rev. D 109, 043504, 2024).
 
-<p align="center">
-  <img src="figures/fig4_ellipse.png" width="480" alt="Collapsed joint error ellipse for LISA-EMRI">
-</p>
+Release 1.2.1, in the folder v1.2.1, reproduces every figure, table and number in the paper. The other files are earlier versions, kept for the record.
 
----
+Joint error ellipse of the accretion and friction amplitudes
+Figure 3 of the paper: with both amplitudes free, the joint 1σ ellipse of accretion and friction collapses onto a line (semi-axes 0.71 and 90 in units of the single-channel errors).
 
-## Table of contents
+Contents
+Main results
+Reproduce the paper
+What each script produces
+Physics summary
+Validation
+Repository structure
+Version history
+Limitations
+How to cite
+References
+Authors
+License
+Main results
+The two channels have almost the same shape. Friction and high-frequency accretion share the 
+f
+−
+16
+/
+3
+f 
+−16/3
+  dependence (effective $-5.5$PN) and differ only by a slowly varying Coulomb logarithm. With both amplitudes free, their correlation is 
+r
+A
+B
+≃
+−
+0.9999
+r 
+AB
+​
+ ≃−0.9999 for an intermediate mass-ratio inspiral (IMRI, 
+10
+4
++
+10
+ 
+M
+⊙
+10 
+4
+ +10M 
+⊙
+​
+ ) and an extreme one (EMRI, 
+10
+5
++
+10
+ 
+M
+⊙
+10 
+5
+ +10M 
+⊙
+​
+ ), an attribution penalty of 82 and 64. The exact likelihood, a 3.5PN phase and spins leave this intact. The joint error on friction does not depend on the cloud's sound speed at all.
+At the fiducial sound speed, friction is far too small. It is 
+10
+−
+11
+10 
+−11
+  (IMRI) and 
+10
+−
+17
+10 
+−17
+  (EMRI) of the signal. Measuring it would take densities 
+6
+×
+10
+6
+6×10 
+6
+  and 
+5
+×
+10
+13
+5×10 
+13
+  times beyond the point where the linearized model stops applying.
+Fast-sounding clouds are the exception. For a sound speed $c_s\approx(0.045$–$0.09),c$ the primary accretes in its self-regulated regime, accretion no longer swamps friction, and the IMRI's friction becomes measurable at 
+ρ
+0
+≈
+6.5
+×
+10
+−
+8
+ 
+g
+ 
+c
+m
+−
+3
+ρ 
+0
+​
+ ≈6.5×10 
+−8
+ gcm 
+−3
+ . It passes the exact-likelihood, modelling-error and spin tests. The EMRI's friction is not measurable at any sound speed.
+A Fisher forecast is not enough at moderate mass ratios. For a 
+10
+4
+ 
+M
+⊙
+10 
+4
+ M 
+⊙
+​
+  primary at signal-to-noise ratio 30, friction is measurable for 
+q
+≈
+12
+q≈12–23 (
+q
+≈
+12
+q≈12–30 with a resummed phase). For a 
+10
+5
+ 
+M
+⊙
+10 
+5
+ M 
+⊙
+​
+  primary the Fisher window 
+q
+≈
+11
+q≈11–17 disappears under the exact likelihood and comes back only for louder signals.
+Detection, validity and friction thresholds versus the cloud's sound speed
+Figure 7 of the paper: the density needed to measure friction (orange) drops below the model's validity limit (blue) only in fast-sounding clouds; the shaded band in (a) passes every test.
 
-- [The question](#the-question)
-- [Why this hasn't been asked before](#why-this-hasnt-been-asked-before)
-- [Physics summary](#physics-summary)
-- [Repository structure](#repository-structure)
-- [Quickstart](#quickstart)
-- [Methodology](#methodology)
-- [Validation](#validation)
-- [Results](#results)
-- [Limitations](#limitations)
-- [References](#references)
-- [Author](#author)
-- [License](#license)
+Reproduce the paper
+You need Python 3 with numpy, scipy and matplotlib. The symbolic check also needs sympy and mpmath, and the MCMC of Table 5 needs emcee.
 
----
+pip install -r v1.2.1/requirements.txt
+The four scripts must stay together in one folder, with exactly these names: they load each other by file name. Run them from inside that folder:
 
-## The question
+cd v1.2.1
+python3 dm_dephasing_complete.py
+python3 robustness_checks.py
+python3 extra_checks_v33.py
+python3 derivation_check_sympy.py
+Each script prints its results and writes its figures and CSV files into the folder it is run from.
 
-Existing literature forecasts whether LISA can **detect** a dark-matter environment around a
-merging black-hole binary from the extra phase drift it imprints on the gravitational-wave
-inspiral. Each analysis treats one environmental mechanism at a time — a single density parameter
-in a single Fisher matrix — and reports a detection threshold.
+Google Colab. Upload the four .py files into the session with the folder icon on the left, then run each one in a cell, for example !python3 dm_dephasing_complete.py. Colab already has NumPy, SciPy, Matplotlib and SymPy; run !pip install emcee first if you switch on the MCMC.
 
-This project asks the next question: **if a dephasing is detected, can the data tell you which
-mechanism produced it?** Concretely, with two mechanisms — accretion ($\rho_A$) and dynamical
-friction ($\rho_B$) — thrown into the *same* Fisher matrix as simultaneous free parameters, does
-the off-diagonal correlation coefficient
+What each script produces
+Script	Run time	Paper content	Files written
+dm_dephasing_complete.py	about 6 s with RUN_REVISION = False; a few minutes with the default True	Figs. 1–6; Tables 2–4 and 6–8; Table 5 with RUN_MCMC = True (adds about a minute and a half)	fig1_noise_bands.png … fig6_friction_visibility.png; table4_comparison.csv (Table 3), results_systems.csv (Table 4), results_physical.csv (Table 7), window_scan.csv (Table 8), sweep_mass.csv (Fig. 4), sweep_fdfplus.csv (Fig. 5). Tables 2, 5 and 6 are printed.
+robustness_checks.py	one to two minutes; --skip-exact skips the slowest check	Sections 4.9–4.10: Fig. 7 and Tables 9–10	robustness_fig_sound_speed.png (Fig. 7), robustness_R*.csv
+extra_checks_v33.py	about half a minute; --skip-exact leaves a few seconds	The attribution penalty with a 3.5PN phase and spins (Secs. 4.10 and 5.3); the 
+c
+s
+/
+c
+c 
+s
+​
+ /c column of Table 10; the exact-likelihood scan across the moderate mass-ratio windows (Sec. 4.10)	printed only
+derivation_check_sympy.py	a few seconds	A symbolic re-derivation of the phase terms, Eqs. (8) and (11)–(13), from the force laws of Boudon et al.	printed only
+Settings at the top of dm_dephasing_complete.py:
 
-$$r_{AB} = \frac{\Sigma_{\rho_A \rho_B}}{\sigma_{\rho_A}\sigma_{\rho_B}}$$
+Setting	Default	Effect
+RUN_MCMC	False	True samples the exact likelihood with emcee (Table 5)
+RUN_REVISION	True	Runs Part F, extra checks added in 1.2.0. Part F also writes fig7_microphysics_scan.png, fig8_attributability_map.png and revision_*.csv; these are not Figs. 7–8 of the paper. Set it to False to reproduce only the paper's Figs. 1–6 and tables.
+FIG6_PANEL_B	"validity"	Panel (b) of Fig. 6 as in the paper; "bias" draws an alternative panel
+SHOW_FIGURES	True	Shows the figures inline when run in a notebook
+The folder v1.2.1/figures holds the seven figures exactly as they appear in the paper.
 
-approach $\pm 1$? If it does, the two mechanisms are observationally degenerate: LISA can tell you
-*an* environment is there, but not *which one*.
+Physics summary
+Every dark-matter phase term is transcribed from a single source, Boudon et al. (2024), so that the channels being compared are defined compatibly:
 
-## Why this hasn't been asked before
+Channel	Phase term	Effective PN order	Boudon et al.
+Vacuum (to 1PN)	
+Ψ
+g
+w
+=
+3
+128
+ 
+x
+−
+5
+/
+3
+[
+1
++
+…
+ 
+]
+Ψ 
+gw
+​
+ = 
+128
+3
+​
+ x 
+−5/3
+ [1+…]	0	Eq. (4.16)
+Cloud self-gravity	
+∝
+ρ
+0
+ 
+x
+−
+11
+/
+3
+∝ρ 
+0
+​
+ x 
+−11/3
+ 	
+−
+3
+−3	Eq. (4.18)
+Accretion, low 
+f
+f (subsonic)	
+∝
+ρ
+a
+ 
+x
+−
+13
+/
+3
+∝ρ 
+a
+​
+ x 
+−13/3
+ 	
+−
+4
+−4	Eq. (4.19)
+Accretion, high 
+f
+f (supersonic)	
+∝
+ρ
+0
+ 
+x
+−
+16
+/
+3
+∝ρ 
+0
+​
+ x 
+−16/3
+ 	
+−
+5.5
+−5.5	Eq. (4.19)
+Dynamical friction	$\propto\rho_0,x^{-16/3}\left[1+\frac{304}{105}\ln\frac{f}{f^{+}_{\rm df}}+\dots\right]$	
+−
+5.5
+−5.5	Eq. (4.20)
+Here 
+x
+=
+π
+G
+M
+f
+/
+c
+3
+x=πGMf/c 
+3
+ , and 
+ρ
+a
+=
+y
+ρ
+0
+ρ 
+a
+​
+ =yρ 
+0
+​
+  with 
+y
+=
+c
+2
+/
+c
+s
+2
+y=c 
+2
+ /c 
+s
+2
+​
+ . The detector model is the analytic LISA sensitivity of Robson, Cornish & Liu (2019) in its low-frequency form, with the four-year galactic foreground. Fisher matrices use the phase-only form of Boudon et al. Eq. (5.3) and are inverted after normalization to unit diagonal.
 
-The reason the degeneracy is severe turns out to be visible directly in the source physics. Both
-mechanisms share the **same leading frequency dependence**, $f^{-16/3}$ (effective $-5.5$PN):
+Validation
+Before reporting anything, dm_dephasing_complete.py checks its inputs against published values:
 
-$$\Psi_{\rm acc} \propto \rho_A\, f^{-16/3}, \qquad
-\Psi_{\rm df} \propto \rho_B\, f^{-16/3}\left[1 + \tfrac{304}{105}\ln\frac{f}{f^+_{\rm df}} + \dots\right]$$
-
-The only difference is a slowly varying Coulomb-logarithm bracket. On a log–log plot the two
-templates are nearly parallel lines — the entire distinguishing signature is a smooth ~2× drift
-across the observing band (see `fig2_templates.png`). This project quantifies exactly how much
-that residual shape difference is worth once you marginalize over the binary's own parameters.
-
-## Physics summary
-
-All dark-matter phase formulas are transcribed, with explicit equation numbers, from a single
-source paper to guarantee notational consistency:
-
-| Component | Formula | Source |
-|---|---|---|
-| Vacuum GR phase (1PN) | $\Psi_{\rm gw} = \frac{3}{128}x^{-5/3}\left[1+\dots\right]$ | Boudon et al., Eq. 4.16 |
-| Halo self-gravity ($-3$PN) | $\Psi_{\rm halo} \propto \rho_0\, x^{-11/3}$ | Eq. 4.18 |
-| Accretion ($-5.5$PN, high-$f$) | $\Psi_{\rm acc} \propto \rho_0\, x^{-16/3}$ | Eq. 4.19 |
-| Dynamical friction ($-5.5$PN$+\ln$) | $\Psi_{\rm df} \propto \rho_0\, x^{-16/3}[1+\ln(\cdot)]$ | Eq. 4.20 |
-
-with $x \equiv \pi G \mathcal{M} f / c^3$. The LISA sensitivity is the full analytic model of
-Robson, Cornish & Liu (instrument noise + 4-yr galactic confusion), and the statistical machinery
-is a standard SPA/Fisher-matrix treatment.
-
-## Repository structure
-
-```
+Check	This code	Reference
+LISA noise floor 
+S
+n
+S 
+n
+​
+ 
+​
+  at 7 mHz	
+1.18
+×
+10
+−
+20
+ 
+H
+z
+−
+1
+/
+2
+1.18×10 
+−20
+ Hz 
+−1/2
+ 	
+∼
+1.2
+×
+10
+−
+20
+∼1.2×10 
+−20
+  (Robson et al.)
+Ψ
+h
+a
+l
+o
+/
+Ψ
+g
+w
+Ψ 
+halo
+​
+ /Ψ 
+gw
+​
+  at 1 Hz	
+2.45
+×
+10
+−
+8
+2.45×10 
+−8
+ 	
+∼
+2
+×
+10
+−
+8
+∼2×10 
+−8
+  (Boudon et al., Eq. 4.21)
+∣
+Ψ
+a
+c
+c
+∣
+/
+Ψ
+g
+w
+∣Ψ 
+acc
+​
+ ∣/Ψ 
+gw
+​
+  at 1 Hz, 
+q
+=
+10
+3
+q=10 
+3
+ 	
+1.22
+×
+10
+6
+1.22×10 
+6
+ 	
+∼
+1.0
+×
+10
+6
+∼1.0×10 
+6
+  (Boudon et al., Eq. 4.23)
+The six LISA detection thresholds	all within a factor of 2, four within 20 %	Boudon et al., Table IV
+σ
+j
+o
+i
+n
+t
+/
+σ
+s
+i
+n
+g
+l
+e
+σ 
+joint
+​
+ /σ 
+single
+​
+  against 
+(
+1
+−
+r
+A
+B
+2
+)
+−
+1
+/
+2
+(1−r 
+AB
+2
+​
+ ) 
+−1/2
+ 	63.8569	63.8569 (exact identity)
+Repository structure
 .
-├── dm_dephasing_full.py       # Main analysis pipeline (8 blocks, see Methodology)
-├── dm_dephasing_colab.py      # Self-contained single-file version (analysis + figures, no local imports — for Google Colab)
-├── make_figures.py            # Figure generation; imports from dm_dephasing_full.py
-├── fig1_noise_bands.png       # LISA sensitivity + observation bands
-├── fig2_templates.png         # Mechanism dephasing templates (the physical explanation)
-├── fig3_rAB_vs_mass.png       # Robustness sweep: r_AB vs primary mass
-├── fig4_ellipse.png           # Joint (ρ_A, ρ_B) error ellipse — the headline figure
-├── fig5_rAB_vs_threshold.png  # Robustness sweep: r_AB vs friction-threshold placement
-├── results_systems.csv        # Per-benchmark-system numerical results
-├── sweep_mass.csv             # Mass-sweep raw data
-├── sweep_fdfplus.csv          # Threshold-sweep raw data
-├── results_summary.tex/.pdf   # Full write-up: conclusions, figure descriptions, validation argument
-├── code_documentation.tex/.pdf# Block-by-block code documentation mapped to source equations
-├── bao_cao_thuc_tap.tex/.pdf  # Internship report (Vietnamese, VNU-HUS format)
-└── progress_update_deck.pptx  # Slide deck for a project progress talk
-```
+├── v1.2.1/                            current release; reproduces manuscript v3.3
+│   ├── dm_dephasing_complete.py       main pipeline: Figs. 1–6, Tables 2–8
+│   ├── robustness_checks.py           Secs. 4.9–4.10: Fig. 7, Tables 9–10
+│   ├── extra_checks_v33.py            penalty with spins; c_s at window edges; q scan
+│   ├── derivation_check_sympy.py      symbolic check of the phase terms
+│   ├── requirements.txt               Python packages
+│   └── figures/                       the seven figures as they appear in the paper
+├── code_doc.pdf                       block-by-block code documentation (written for 1.0)
+├── Theoretical_Report_Chaulagain.docx theory report (A. Chaulagain)
+├── LICENSE.txt                        MIT License
+│
+│   Earlier versions, kept for the record and superseded by 1.2.1:
+├── dm_dephasing_YD.py                 1.0 single-file version (shape analysis)
+├── figures/                           figures of 1.0 (older numbering and style)
+├── repo_update_v1.1.0/                1.1.0 scripts: physical amplitudes, validity, MCMC
+└── v1.2.0.py                          the 1.1.0 code as one Colab file (tag 1.2.0)
+Version history
+Tag	What it contains
+1.2.1	Current. Reproduces manuscript v3.3: all figures in one style, the whole range of sound speeds and the exact-likelihood, modelling-error and spin checks (Secs. 4.9–4.10), the symbolic check, a corrected friction-window flag (
+ν
+<
+0.16
+ν<0.16) and a large-$q$ validation check.
+1.2.0	v1.2.0.py, which is the 1.1.0 code in one file. Superseded by 1.2.1.
+1.1.1	repo_update_v1.1.0/: physical amplitudes and the consistency test, the domain of validity, the moderate mass-ratio window scan, the MCMC check and the reproduction of Boudon et al.'s Table IV.
+1.0.1	dm_dephasing_YD.py and figures/: the shape analysis (Figs. 1–5 of the first draft).
+Limitations
+Circular orbits; dark-matter phase terms at Newtonian order; a static cloud that does not respond to the binary; non-relativistic accretion and friction laws.
+The phase is linearized in the density. A small fractional change in the frequency drift, 
+∣
+δ
+∣
+<
+0.1
+∣δ∣<0.1, is necessary but not sufficient for the friction test (Sec. 4.10); robustness_checks.py implements a resummed phase, 
+Ψ
+′
+′
+=
+Ψ
+g
+w
+′
+′
+/
+(
+1
++
+δ
+)
+Ψ 
+′′
+ =Ψ 
+gw
+′′
+​
+ /(1+δ).
+The Fisher matrix can overstate attribution near a degeneracy: for a 
+10
+5
+ 
+M
+⊙
+10 
+5
+ M 
+⊙
+​
+  primary at signal-to-noise ratio 30 it predicts a window that the exact likelihood removes.
+The exact-likelihood checks use a noise-free injection, a fixed amplitude and flat priors.
+How to cite
+If you use this code, please cite the paper (the arXiv identifier will be added once it is posted) and the code release:
 
-## Quickstart
+@article{DuongChaulagain2026,
+  author = {Duong, Ngoc Khoa and Chaulagain, Aaryan},
+  title  = {Detection Is Not Attribution: Dynamical Friction in {LISA} Dephasing
+            from Self-Interacting Scalar Dark-Matter Clouds},
+  year   = {2026}
+}
 
-Dependencies: `numpy`, `scipy`, `matplotlib` (standard scientific Python stack; no exotic
-packages).
+@misc{DuongCode2026,
+  author       = {Duong, Ngoc Khoa and Chaulagain, Aaryan},
+  title        = {Dark-Matter Dephasing of {LISA} Binaries: Fisher-matrix pipeline
+                  for environmental mechanism attribution},
+  howpublished = {\url{https://github.com/YuutoDuong/dm-dephasing-of-LISA-binaries}},
+  note         = {Release 1.2.1},
+  year         = {2026}
+}
+References
+A. Boudon, P. Brax, P. Valageas and L. K. Wong, "Gravitational waves from binary black holes in a self-interacting scalar dark matter cloud," Phys. Rev. D 109, 043504 (2024). arXiv:2305.18540
+T. Robson, N. J. Cornish and C. Liu, "The construction and use of LISA sensitivity curves," Class. Quantum Grav. 36, 105011 (2019). arXiv:1803.01944
+C. Cutler and É. É. Flanagan, "Gravitational waves from merging compact binaries: How accurately can one extract the binary's parameters from the inspiral waveform?," Phys. Rev. D 49, 2658 (1994).
+C. Cutler and M. Vallisneri, "LISA detections of massive black hole inspirals: Parameter extraction errors due to inaccurate template waveforms," Phys. Rev. D 76, 104018 (2007).
+D. Foreman-Mackey, D. W. Hogg, D. Lang and J. Goodman, "emcee: The MCMC Hammer," Publ. Astron. Soc. Pac. 125, 306 (2013).
+Authors
+Duong Ngoc Khoa, VNU University of Science, Hanoi, Vietnam. yuutoduong@gmail.com
+Aaryan Chaulagain, Xavier International College, Kathmandu, Nepal. chamlagainaaryan319@gmail.com
+This work was carried out during an internship at the Phenikaa Institute for Advanced Study, Phenikaa University, under the supervision of Assoc. Prof. Nguyen Quynh Lan. The robustness checks, the 1.2.x revisions of the code and parts of the paper's revised text were prepared with the assistance of an AI model (Claude, Anthropic); the authors take full responsibility for them.
 
-```bash
-pip install numpy scipy matplotlib
+License
+MIT License; see LICENSE.txt.
 
-# Full analysis: validation, benchmark systems, sweeps, CSV output
-python3 dm_dephasing_full.py
-
-# Figures (run after the line above, or use the self-contained script below)
-python3 make_figures.py
-```
-
-**Google Colab / single-cell use:** paste or upload `dm_dephasing_colab.py` and run it directly —
-it contains the entire pipeline and figure generation with no cross-file imports, and writes all
-outputs (3 CSVs + 5 PNGs) to the working directory.
-
-```python
-# in a Colab cell, after uploading dm_dephasing_colab.py
-!python3 dm_dephasing_colab.py
-
-from IPython.display import Image, display
-display(Image("fig4_ellipse.png"))
-```
-
-## Methodology
-
-The pipeline is organized as eight blocks in a strict dependency chain — each block only uses
-what the previous ones defined:
-
-1. **Physical constants** — $G$, $c$, $F_\star = 0.66$ (critical accretion-flux constant); SI
-   units throughout, converted to g/cm³ only when reporting densities.
-2. **LISA noise model** — $S_n(f)$, implementing Robson–Cornish–Liu Eqs. (1), (10), (11), (14),
-   including the 4-yr galactic confusion fit.
-3. **`Binary` class** — chirp mass, observing band $[f_{\min}, f_{\max}]$, and the accretion /
-   dynamical-friction regime thresholds (inverted from Boudon et al. Eqs. 5.5–5.8). These
-   thresholds involve $\mu^{15}$ and $m_2^{21}$, which overflow float64 for high-mass systems, so
-   they're computed in log space.
-4. **Phase model** — the four `psi_*` functions implementing the table above, exactly.
-5. **Fisher machinery** — builds $\Gamma_{ij}$ by trapezoidal quadrature on a 6000-point log
-   frequency grid, then inverts with diagonal preconditioning ($C_{ij} = \Gamma_{ij}/\sqrt{\Gamma_{ii}\Gamma_{jj}}$) to
-   control the condition number ($10^7$–$10^{11}$ for this near-degenerate problem).
-6. **Per-system analysis** — for each benchmark: four single-mechanism $5\times5$ Fisher matrices
-   (reproducing the standard detectability literature), then one *joint* $6\times6$ matrix with
-   both $\rho_A$ and $\rho_B$ free simultaneously — this is the novel step.
-7. **Parameter sweeps** — repeats the joint analysis across primary mass ($10^4$–$10^7\,M_\odot$)
-   and across the dynamical-friction threshold placement, to test robustness.
-8. **`validate()`** — defined last in the file, but **run first** at execution time: cross-checks
-   every input against published values before any result is trusted.
-
-Full block-by-block documentation with every equation traced to its source is in
-[`code_documentation.pdf`](code_doc.pdf).
-
-## Validation
-
-Every physics input is checked against a published value before results are reported:
-
-| Check | This code | Reference |
-|---|---|---|
-| LISA noise floor √Sₙ @ 7 mHz | $1.18\times10^{-20}\,\mathrm{Hz^{-1/2}}$ | $\sim1.2\times10^{-20}$ (Robson et al., Fig. 3) |
-| Ψ_halo/Ψ_gw @ 1 Hz (mass-independent) | $2.45\times10^{-8}$ | $\sim2\times10^{-8}$ (Boudon et al., Eq. 4.21) |
-| MBBH detection threshold σ(ρ₀) | $6\times10^{-12}\,\mathrm{g/cm^3}$ | $\sim8\times10^{-13}$ (Boudon et al., Table IV) |
-| $\sigma_{\rm joint}/\sigma_{\rm single}$ vs. $(1-r^2)^{-1/2}$ | 63.9 | 63.8 (exact algebraic identity) |
-
-The MBBH threshold agrees only at the order-of-magnitude level; since
-$\sigma(\rho_0)\propto f_{\min}^{16/3}$, a small difference in the noise model's low-frequency
-cutoff between this analysis and the source paper's fully explains the gap — tighter agreement
-isn't expected.
-
-## Results
-
-| System | SNR | $r_{AB}$ (marginalized) | Attribution penalty $(1-r^2)^{-1/2}$ |
-|---|---|---|---|
-| LISA-IMRI ($10^4+10\,M_\odot$) | 64 | **−0.99993** | ×82 |
-| LISA-EMRI ($10^5+10\,M_\odot$) | 22 | **−0.99988** | ×64 |
-
-- **Robust across mass:** $1-\lvert r_{AB}\rvert$ stays below $2\times10^{-4}$ across three decades
-  of primary mass.
-- **Robust across the friction-threshold fiducial:** even the most favorable placement of the
-  Coulomb-log turnover only reaches $r_{AB}=-0.9995$ (still a ×33 penalty).
-- **Not special to this pair:** a four-mechanism correlation matrix (halo, low-$f$ accretion,
-  high-$f$ accretion, dynamical friction) shows $|r|>0.99$ for *every* pair, even mechanisms
-  separated by 2.5 effective PN orders.
-- **SNR-independent:** $r_{AB}$ doesn't depend on signal loudness in the Fisher formalism — a
-  louder signal shrinks both individual errors but not their correlation.
-
-Full discussion, all five figures with captions, and the "why this result is acceptable" argument
-are in [`results_summary.pdf`](results_summary.pdf).
-
-## Limitations
-
-- Vacuum phase at 1PN, no spins; adding waveform parameters can only increase marginalized
-  confusion, not decrease it.
-- Dark-matter phase contributions are linearized in density (standard in this literature).
-- Fisher-matrix (Gaussian, high-SNR) approximation — known to be least reliable exactly where it
-  tends to *overestimate* distinguishability near a degeneracy, so a full Bayesian treatment would
-  likely strengthen rather than weaken this conclusion.
-- For the IMRI benchmark, one black hole's accretion threshold falls inside the observing band, so
-  its accretion template includes only the secondary — noted explicitly in the code's printed
-  output for every run.
-
-## References
-
-1. A. Boudon, P. Brax, P. Valageas, L. K. Wong, "Gravitational waves from binary black holes in a
-   self-interacting scalar dark matter cloud," *Phys. Rev. D* **108**, 103517 (2023).
-   [arXiv:2305.18540](https://arxiv.org/abs/2305.18540)
-2. T. Robson, N. J. Cornish, C. Liu, "The construction and use of LISA sensitivity curves,"
-   *Class. Quantum Grav.* **36**, 105011 (2019).
-   [arXiv:1803.01944](https://arxiv.org/abs/1803.01944)
-3. C. Cutler, É. E. Flanagan, "Gravitational waves from merging compact binaries: How accurately
-   can one extract the binary's parameters from the inspiral waveform?," *Phys. Rev. D* **49**,
-   2658 (1994).
-
-## Author
-
-Duong Ngoc Khoa - undergraduate physics research internship project.
-Email: yuutoduong@gmail.com/ Institution: Phenikaa Institute for Advance Study
-
-Aaryan Chaulagain - independent researcher
-Email: chamlagainaaryan319@gmail.com
-
-## License
-
-MIT License.
