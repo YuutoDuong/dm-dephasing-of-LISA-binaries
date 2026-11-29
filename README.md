@@ -249,10 +249,7 @@ posted) and the code release:
   chamlagainaaryan319@gmail.com
 
 This work was carried out during an internship at the Phenikaa Institute for Advanced Study,
-Phenikaa University, under the supervision of Assoc. Prof. Nguyen Quynh Lan. The robustness
-checks, the 1.2.x revisions of the code and parts of the paper's revised text were prepared with
-the assistance of an AI model (Claude, Anthropic); the authors take full responsibility for them.
-
+Phenikaa University, under the supervision of Assoc. Prof. Nguyen Quynh Lan.
 ## License
 
 MIT License; see [`LICENSE.txt`](LICENSE.txt).
